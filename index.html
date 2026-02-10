@@ -22,8 +22,9 @@
     display: grid;
     grid-template-columns: repeat(3, 120px);
     grid-template-rows: repeat(3, 120px);
-    gap: 2px;
+    gap: 0;
     margin-bottom: 15px;
+    border: 2px solid #ff3366;
   }
   .piece {
     width: 120px;
@@ -49,11 +50,11 @@
 
 <script>
 const images = [
-  "stage1.jpg",
-  "stage2.jpg",
-  "stage3.jpg",
-  "stage4.jpg",
-  "stage5.jpg"
+  "photo1.jpg",
+  "photo2.jpg",
+  "photo3.jpg",
+  "photo4.jpg",
+  "photo5.jpg"
 ];
 
 let level = 0;
@@ -68,48 +69,32 @@ function loadLevel() {
   message.textContent = "هيا نبدأ المرحلة " + (level+1) + "!";
   nextBtn.style.display = "none";
 
-  // ترتيب المربعات 0..8
-  const pieces = [...Array(9).keys()];
-  shuffle(pieces);
-
-  pieces.forEach(i => {
-    const piece = document.createElement("div");
-    piece.className = "piece";
-    piece.style.backgroundImage = `url(${images[level]})`;
-    const x = (i % 3) * -120;
-    const y = Math.floor(i / 3) * -120;
-    piece.style.backgroundPosition = `${x}px ${y}px`;
-
-    // درجة دوران عشوائية أولية 0°,90°,180°,270°
-    const rotations = [0,90,180,270];
-    piece.dataset.rotation = rotations[Math.floor(Math.random()*4)];
-    piece.style.transform = `rotate(${piece.dataset.rotation}deg)`;
-
-    // عند الضغط يدور 90°
-    piece.onclick = () => {
-      piece.dataset.rotation = (parseInt(piece.dataset.rotation) + 90) % 360;
+  for(let row=0; row<3; row++){
+    for(let col=0; col<3; col++){
+      const piece = document.createElement("div");
+      piece.className = "piece";
+      piece.style.backgroundImage = `url(${images[level]})`;
+      piece.style.backgroundPosition = `-${col*120}px -${row*120}px`;
+      piece.dataset.rotation = [0,90,180,270][Math.floor(Math.random()*4)];
       piece.style.transform = `rotate(${piece.dataset.rotation}deg)`;
-      checkComplete();
-    };
 
-    board.appendChild(piece);
-  });
-}
+      // عند الضغط يدور 90° فقط
+      piece.onclick = () => {
+        piece.dataset.rotation = (parseInt(piece.dataset.rotation)+90)%360;
+        piece.style.transform = `rotate(${piece.dataset.rotation}deg)`;
+        checkComplete();
+      };
 
-// خلط المصفوفة
-function shuffle(array) {
-  for(let i=array.length-1;i>0;i--){
-    const j=Math.floor(Math.random()*(i+1));
-    [array[i], array[j]] = [array[j], array[i]];
+      board.appendChild(piece);
+    }
   }
-  return array;
 }
 
 // التحقق من اكتمال المرحلة
 function checkComplete() {
   const pieces = board.querySelectorAll(".piece");
   const done = [...pieces].every(p => parseInt(p.dataset.rotation) === 0);
-  if(done) {
+  if(done){
     message.textContent = "اذا عجباتك نكملك بزاف تصاور عويناتي 💗🫂";
     nextBtn.style.display = "inline-block";
   }
