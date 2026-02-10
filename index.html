@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>لعبة Puzzle</title>
+<style>
+  body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #ff8a9e, #fad0c4);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 100vh;
+    color: #000;
+  }
+  h1 { margin: 10px 0; color: #ff3366; text-shadow: 1px 1px 5px #fff; }
+  #message { font-size: 20px; margin-bottom: 15px; color: #ff0066; text-shadow: 0 0 5px #fff; }
+  #board {
+    display: grid;
+    grid-template-columns: repeat(3, 120px);
+    grid-template-rows: repeat(3, 120px);
+    gap: 2px;
+    margin-bottom: 15px;
+  }
+  .piece {
+    width: 120px;
+    height: 120px;
+    background-size: 360px 360px;
+    cursor: pointer;
+    transition: transform 0.3s;
+    border: 1px solid #fff;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+  }
+  #nextBtn { padding: 10px 20px; font-size: 16px; border-radius: 10px; border: none; cursor: pointer; background:#ff3366; color:#fff; margin-bottom:15px; }
+  #nextBtn:hover { background:#ff6699; }
+  #finalMessage { font-size: 22px; color:#ff0066; text-shadow:0 0 5px #fff; margin-top:20px; }
+</style>
+</head>
+<body>
+
+<h1>لعيون غيثة كتكوتي 😊💗</h1>
+<div id="message">هيا نبدأ اللعب!</div>
+<div id="board"></div>
+<button id="nextBtn" style="display:none;">المرحلة التالية</button>
+<div id="finalMessage"></div>
+
+<script>
+const images = [
+  "stage1.jpg",
+  "stage2.jpg",
+  "stage3.jpg",
+  "stage4.jpg",
+  "stage5.jpg"
+];
+
+let level = 0;
+const board = document.getElementById("board");
+const message = document.getElementById("message");
+const nextBtn = document.getElementById("nextBtn");
+const finalMessage = document.getElementById("finalMessage");
+
+// إنشاء المربعات للمرحلة
+function loadLevel() {
+  board.innerHTML = "";
+  message.textContent = "هيا نبدأ المرحلة " + (level+1) + "!";
+  nextBtn.style.display = "none";
+
+  // ترتيب المربعات 0..8
+  const pieces = [...Array(9).keys()];
+  shuffle(pieces);
+
+  pieces.forEach(i => {
+    const piece = document.createElement("div");
+    piece.className = "piece";
+    piece.style.backgroundImage = `url(${images[level]})`;
+    const x = (i % 3) * -120;
+    const y = Math.floor(i / 3) * -120;
+    piece.style.backgroundPosition = `${x}px ${y}px`;
+
+    // درجة دوران عشوائية أولية 0°,90°,180°,270°
+    const rotations = [0,90,180,270];
+    piece.dataset.rotation = rotations[Math.floor(Math.random()*4)];
+    piece.style.transform = `rotate(${piece.dataset.rotation}deg)`;
+
+    // عند الضغط يدور 90°
+    piece.onclick = () => {
+      piece.dataset.rotation = (parseInt(piece.dataset.rotation) + 90) % 360;
+      piece.style.transform = `rotate(${piece.dataset.rotation}deg)`;
+      checkComplete();
+    };
+
+    board.appendChild(piece);
+  });
+}
+
+// خلط المصفوفة
+function shuffle(array) {
+  for(let i=array.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [array[i], array[j]] = [array[j], array[i]];
+  }
+  return array;
+}
+
+// التحقق من اكتمال المرحلة
+function checkComplete() {
+  const pieces = board.querySelectorAll(".piece");
+  const done = [...pieces].every(p => parseInt(p.dataset.rotation) === 0);
+  if(done) {
+    message.textContent = "اذا عجباتك نكملك بزاف تصاور عويناتي 💗🫂";
+    nextBtn.style.display = "inline-block";
+  }
+}
+
+// المرحلة التالية
+nextBtn.onclick = () => {
+  level++;
+  if(level >= images.length){
+    board.style.display = "none";
+    nextBtn.style.display = "none";
+    message.textContent = "";
+    finalMessage.innerHTML = "اطلبي برك I love uuuuuuuuuuuuuuu 💋<br>bravo bntiii 🥳✨";
+  } else {
+    loadLevel();
+  }
+}
+
+loadLevel();
+</script>
+</body>
+</html>
